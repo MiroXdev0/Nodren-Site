@@ -24,6 +24,9 @@
     latestNotes: document.querySelector("#latest-notes"),
     latestNotesLink: document.querySelector("#latest-notes-link"),
     latestAssetCount: document.querySelector("#latest-asset-count"),
+    downloadPicker: document.querySelector("#download-picker"),
+    latestDownloadSelect: document.querySelector("#latest-download-select"),
+    latestDownloadLink: document.querySelector("#latest-download-link"),
     latestReleaseLink: document.querySelector("#latest-release-link"),
     latestAssets: document.querySelector("#latest-assets"),
     latestBody: document.querySelector("#latest-body"),
@@ -314,6 +317,22 @@
     elements.latestTitle.textContent = release.name || tag;
     elements.latestReleaseLink.href = release.html_url || RELEASE_PAGE;
     elements.latestReleaseLink.setAttribute("aria-label", `View ${tag} on the public Nodren release page`);
+    elements.latestDownloadSelect.replaceChildren();
+    for (const asset of assets) {
+      const option = document.createElement("option");
+      option.value = asset.browser_download_url;
+      option.textContent = `${asset.name || "Unnamed release asset"}${asset.size ? ` · ${formatSize(asset.size)}` : ""}`;
+      elements.latestDownloadSelect.append(option);
+    }
+    elements.downloadPicker.hidden = assets.length === 0;
+    elements.latestDownloadLink.href = assets[0]?.browser_download_url || "#";
+    elements.latestDownloadLink.setAttribute("aria-label", `Download ${assets[0]?.name || "selected release file"} from ${tag}`);
+    elements.latestDownloadSelect.onchange = () => {
+      const selected = assets[elements.latestDownloadSelect.selectedIndex];
+      if (!selected) return;
+      elements.latestDownloadLink.href = selected.browser_download_url;
+      elements.latestDownloadLink.setAttribute("aria-label", `Download ${selected.name || "selected release file"} from ${tag}`);
+    };
 
     const body = String(release.body || "").trim();
     elements.latestNotes.textContent = body ? body.split(/\r?\n/).filter(Boolean).slice(0, 3).join(" ").slice(0, 300) : "No release notes were provided for this version.";

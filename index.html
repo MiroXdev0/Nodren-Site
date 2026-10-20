@@ -160,7 +160,16 @@
             </a>
           </div>
           <div class="assets-wrap">
-            <h4>Available downloads</h4>
+            <div class="assets-heading">
+              <h4>Available downloads</h4>
+              <div class="download-picker" id="download-picker" hidden>
+                <label class="visually-hidden" for="latest-download-select">Choose a release file</label>
+                <select id="latest-download-select"></select>
+                <a class="button button-primary" id="latest-download-link">
+                  Download selected <span aria-hidden="true">↓</span>
+                </a>
+              </div>
+            </div>
             <div class="asset-groups" id="latest-assets"></div>
           </div>
           <div class="latest-notes-full" id="release-notes" hidden>

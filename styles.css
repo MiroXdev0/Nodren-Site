@@ -509,6 +509,57 @@ h2 {
   padding-left: 24px;
 }
 
+.assets-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.assets-heading h4 {
+  margin: 0;
+}
+
+#latest-download-link[hidden] {
+  display: none;
+}
+
+.download-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.download-picker[hidden] {
+  display: none;
+}
+
+.download-picker select {
+  max-width: min(100%, 340px);
+  min-height: 40px;
+  padding: 0 30px 0 10px;
+  border: 1px solid #e2e7e9;
+  border-radius: 7px;
+  background: #fff;
+  color: #40515e;
+  font: inherit;
+  font-size: 11px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .asset-count {
   color: #84909a;
   font-family: var(--mono);
@@ -531,10 +582,13 @@ h2 {
 
 .assets-wrap h4,
 .latest-notes-full h4 {
-  margin-bottom: 12px;
   color: #45535f;
   font-size: 11px;
   font-weight: 700;
+}
+
+.latest-notes-full h4 {
+  margin-bottom: 12px;
 }
 
 .asset-groups {
