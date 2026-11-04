@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1014" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Worker — Nodren Control Center</title>
+    <link rel="icon" href="./Nodren_Logo.png" type="image/png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./account.css" />
+    <script src="./worker.js" defer></script>
+  </head>
+  <body class="dashboard-page">
+    <a class="skip-link" href="#worker-main">Skip to content</a>
+    <div class="dashboard-shell">
+      <aside class="dashboard-sidebar" aria-label="Control Center navigation">
+        <a class="dashboard-brand" href="./dashboard.html" aria-label="Nodren Control Center">
+          <img src="./Nodren_Logo.png" alt="" />
+          <span>NODREN<span class="brand-caption">CONTROL CENTER</span></span>
+        </a>
+        <nav class="dashboard-nav">
+          <a class="dashboard-nav-link" href="./dashboard.html#overview"><span class="nav-glyph glyph-overview" aria-hidden="true"></span>Overview</a>
+          <a class="dashboard-nav-link active" href="./dashboard.html#workers" aria-current="page"><span class="nav-glyph glyph-workers" aria-hidden="true"></span>Workers</a>
+          <a class="dashboard-nav-link" href="./dashboard.html#clusters"><span class="nav-glyph glyph-overview" aria-hidden="true"></span>Cluster</a>
+          <a class="dashboard-nav-link" href="./dashboard.html#account"><span class="nav-glyph glyph-account" aria-hidden="true"></span>Account</a>
+        </nav>
+        <div class="sidebar-bottom"><a class="sidebar-public-link" href="./dashboard.html">← Control Center</a></div>
+      </aside>
+      <div class="dashboard-content">
+        <header class="dashboard-topbar">
+          <div class="breadcrumb"><a class="sidebar-public-link" href="./dashboard.html#workers">Workers</a><span aria-hidden="true">/</span><strong>Details</strong></div>
+          <div class="topbar-actions"><span class="connection-indicator" id="worker-connection"><i></i>Loading</span><button class="user-menu-button" id="worker-sign-out" type="button">Sign out</button></div>
+        </header>
+        <main class="dashboard-main" id="worker-main">
+          <div class="dashboard-heading">
+            <div><p class="eyebrow">ACCOUNT-OWNED WORKER</p><h1 id="worker-title">Loading Worker…</h1><p class="dashboard-subtitle" id="worker-id">Verifying account ownership</p></div>
+            <a class="button button-outline" href="./dashboard.html#workers">Back to Workers</a>
+          </div>
+          <div class="dashboard-alert" id="worker-alert" role="status" aria-live="polite" hidden></div>
+          <div class="table-error" id="worker-error" hidden></div>
+          <section class="dashboard-section" aria-labelledby="worker-general-heading">
+            <div class="section-title-row"><div><p class="eyebrow">CONNECTION & VERSION</p><h2 id="worker-general-heading">General</h2></div><span class="availability-label" id="worker-state"><i></i>Unknown</span></div>
+            <div class="account-panel">
+              <form id="rename-form" class="worker-toolbar"><label class="worker-search" for="worker-name">Display name<input id="worker-name" maxlength="80" required /></label><button class="button button-outline" type="submit">Save name</button></form>
+              <dl class="account-facts">
+                <div><dt>Operating system</dt><dd id="worker-os">Unavailable</dd></div>
+                <div><dt>Architecture</dt><dd id="worker-arch">Unavailable</dd></div>
+                <div><dt>Worker version</dt><dd id="worker-version">Unavailable</dd></div>
+                <div><dt>Core version</dt><dd id="worker-core-version">Unavailable</dd></div>
+                <div><dt>Version compatibility</dt><dd id="worker-version-status">Unavailable</dd></div>
+                <div><dt>Last heartbeat</dt><dd id="worker-heartbeat">Unavailable</dd></div>
+                <div><dt>Connected since</dt><dd id="worker-connected">Unavailable</dd></div>
+                <div><dt>Account ownership</dt><dd>Current signed-in account</dd></div>
+              </dl>
+            </div>
+          </section>
+          <section class="dashboard-section" aria-labelledby="worker-hardware-heading">
+            <div class="section-title-row"><div><p class="eyebrow">REPORTED CAPABILITIES</p><h2 id="worker-hardware-heading">Hardware & runtimes</h2></div></div>
+            <div class="account-panel">
+              <dl class="account-facts">
+                <div><dt>CPU</dt><dd id="worker-cpu">Unavailable</dd></div>
+                <div><dt>Memory</dt><dd id="worker-memory">Unavailable</dd></div>
+                <div><dt>GPU</dt><dd id="worker-gpu">Not reported</dd></div>
+                <div><dt>Runtimes</dt><dd id="worker-runtimes">Unavailable</dd></div>
+                <div><dt>Execution types</dt><dd id="worker-execution-types">Unavailable</dd></div>
+                <div><dt>Capabilities</dt><dd id="worker-capabilities">Unavailable</dd></div>
+              </dl>
+            </div>
+          </section>
+          <section class="dashboard-section" aria-labelledby="worker-telemetry-heading">
+            <div class="section-title-row"><div><p class="eyebrow">LATEST CONTROLLER SNAPSHOT</p><h2 id="worker-telemetry-heading">Telemetry & workload</h2></div></div>
+            <div class="account-panel">
+              <dl class="account-facts">
+                <div><dt>CPU utilization</dt><dd id="worker-cpu-use">Unavailable</dd></div>
+                <div><dt>Memory utilization</dt><dd id="worker-memory-use">Unavailable</dd></div>
+                <div><dt>Active tasks</dt><dd id="worker-active-tasks">Unavailable</dd></div>
+                <div><dt>Completed tasks</dt><dd id="worker-completed-tasks">Unavailable</dd></div>
+                <div><dt>Failed tasks</dt><dd id="worker-failed-tasks">Unavailable</dd></div>
+                <div><dt>Current account jobs</dt><dd id="worker-current-jobs">None reported</dd></div>
+              </dl>
+              <p class="account-note">The Controller retains the latest heartbeat snapshot, not historical telemetry or per-Worker error logs. Job assignments are filtered to this account.</p>
+            </div>
+          </section>
+          <section class="dashboard-section" aria-labelledby="worker-audit-heading">
+            <div class="section-title-row"><div><p class="eyebrow">OWNERSHIP & OPERATIONS</p><h2 id="worker-audit-heading">Worker activity</h2></div></div>
+            <div class="job-panel"><ol class="activity-list" id="worker-audit"></ol><div class="empty-state" id="worker-audit-empty" hidden><h3>No Worker audit events yet</h3></div></div>
+          </section>
+          <section class="dashboard-section" aria-labelledby="worker-actions-heading">
+            <div class="section-title-row"><div><p class="eyebrow">SUPPORTED CONTROLLER OPERATIONS</p><h2 id="worker-actions-heading">Management</h2></div></div>
+            <div class="account-panel worker-actions">
+              <p class="account-note">Pausing stops new scheduling; already-running work may continue. Credential revocation prevents future connections. Graceful shutdown, remote restart, and upgrade requests are not supported by the Worker protocol.</p>
+              <div class="topbar-actions">
+                <button class="button button-outline" id="worker-pause" type="button">Pause scheduling</button>
+                <button class="button button-outline" id="worker-resume" type="button">Resume scheduling</button>
+                <button class="button button-danger" id="worker-revoke" type="button">Revoke credentials</button>
+                <button class="button button-danger" id="worker-remove" type="button">Remove Worker</button>
+              </div>
+              <div class="table-error" id="worker-action-error" hidden></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>

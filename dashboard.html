@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1014" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Control Center — Nodren</title>
+    <link rel="icon" href="./Nodren_Logo.png" type="image/png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./account.css" />
+    <script src="./dashboard.js" defer></script>
+  </head>
+  <body class="dashboard-page">
+    <a class="skip-link" href="#dashboard-main">Skip to content</a>
+    <div class="dashboard-shell">
+      <aside class="dashboard-sidebar" aria-label="Control Center navigation">
+        <a class="dashboard-brand" href="./" aria-label="Nodren public site">
+          <img src="./Nodren_Logo.png" alt="" />
+          <span>NODREN<span class="brand-caption">CONTROL CENTER</span></span>
+        </a>
+        <nav class="dashboard-nav">
+          <a class="dashboard-nav-link active" href="#overview" aria-current="page"><span class="nav-glyph glyph-overview" aria-hidden="true"></span>Overview</a>
+          <a class="dashboard-nav-link" href="#jobs"><span class="nav-glyph glyph-jobs" aria-hidden="true"></span>Jobs</a>
+          <a class="dashboard-nav-link" href="#workers"><span class="nav-glyph glyph-workers" aria-hidden="true"></span>Workers</a>
+          <a class="dashboard-nav-link" href="#clusters"><span class="nav-glyph glyph-overview" aria-hidden="true"></span>Cluster</a>
+          <a class="dashboard-nav-link" href="#activity"><span class="nav-glyph glyph-jobs" aria-hidden="true"></span>Activity</a>
+          <a class="dashboard-nav-link" href="./#downloads"><span class="nav-glyph glyph-install" aria-hidden="true"></span>Downloads</a>
+          <a class="dashboard-nav-link" href="#install"><span class="nav-glyph glyph-install" aria-hidden="true"></span>Installations</a>
+          <a class="dashboard-nav-link" href="./#editions"><span class="nav-glyph glyph-account" aria-hidden="true"></span>Editions</a>
+          <a class="dashboard-nav-link" href="#account"><span class="nav-glyph glyph-account" aria-hidden="true"></span>Account</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-edition"><span class="status-dot" aria-hidden="true"></span><span>Edition</span><strong id="sidebar-edition">Checking</strong></div>
+          <a class="sidebar-public-link" href="./">← Public Nodren site</a>
+        </div>
+      </aside>
+      <div class="dashboard-content">
+        <header class="dashboard-topbar">
+          <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>Control Center</strong></div>
+          <div class="topbar-actions">
+            <span class="connection-indicator" id="connection-state"><i></i>Connecting</span>
+            <button class="user-menu-button" id="account-menu" type="button" aria-label="Go to account settings">
+              <span class="user-avatar" id="user-avatar">N</span><span class="user-email" id="header-email">Account</span>
+            </button>
+          </div>
+        </header>
+        <main class="dashboard-main" id="dashboard-main">
+          <div class="dashboard-heading" id="overview">
+            <div>
+              <p class="eyebrow">DEPLOYMENT OVERVIEW</p>
+              <h1>Control Center</h1>
+              <p class="dashboard-subtitle" id="welcome-text">Connecting to your Nodren account…</p>
+            </div>
+            <button class="refresh-button" id="refresh-dashboard" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 8A6.5 6.5 0 0 0 4.5 5.4L3 7m0-4v4h4m-3.2 5A6.5 6.5 0 0 0 15.5 14.6L17 13m0 4v-4h-4" /></svg>
+              Refresh
+            </button>
+          </div>
+          <div class="dashboard-alert" id="dashboard-alert" role="status" aria-live="polite" hidden></div>
+          <section class="dashboard-section" id="jobs" aria-labelledby="activity-heading">
+            <div class="section-title-row">
+              <div><p class="eyebrow">LIVE FROM YOUR CONTROLLER</p><h2 id="activity-heading">Execution activity</h2></div>
+              <label class="filter-label" for="job-filter">Status
+                <select id="job-filter">
+                  <option value="all">All jobs</option>
+                  <option value="active">Active</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="FAILED">Failed</option>
+                  <option value="TIMED_OUT">Timed out</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </label>
+            </div>
+            <div class="metric-row" aria-label="Job counts">
+              <article class="metric-panel"><span class="metric-label">TOTAL JOBS</span><strong id="metric-total">—</strong><small>Owned by this account</small></article>
+              <article class="metric-panel"><span class="metric-label">ACTIVE</span><strong id="metric-active">—</strong><small>Queued or running</small></article>
+              <article class="metric-panel"><span class="metric-label">COMPLETED</span><strong id="metric-completed">—</strong><small>Controller-reported</small></article>
+              <article class="metric-panel"><span class="metric-label">FAILED / TIMED OUT</span><strong id="metric-failed">—</strong><small>Controller-reported</small></article>
+            </div>
+            <div class="job-panel">
+              <div class="job-panel-header"><span>Jobs</span><span id="job-updated">Waiting for account data</span></div>
+              <div class="table-wrap">
+                <table class="jobs-table">
+                  <thead><tr><th scope="col">Workload</th><th scope="col">State</th><th scope="col">Worker</th><th scope="col">Created</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                  <tbody id="jobs-body"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="jobs-empty" hidden>
+                <span class="empty-mark" aria-hidden="true"></span>
+                <h3 id="jobs-empty-title">No jobs yet</h3>
+                <p id="jobs-empty-message">Jobs submitted through this account will appear here. The Controller remains the authority for scheduling and execution.</p>
+                <a class="text-link" href="#install">Review installation steps <span aria-hidden="true">→</span></a>
+              </div>
+              <div class="table-error" id="jobs-error" hidden></div>
+              <div class="worker-pagination"><span id="job-page-label">Waiting for jobs</span><button class="button button-outline" id="job-prev" type="button" disabled>Previous</button><button class="button button-outline" id="job-next" type="button" disabled>Next</button></div>
+            </div>
+          </section>
+          <section class="dashboard-section" id="workers" aria-labelledby="workers-heading">
+            <div class="section-title-row">
+              <div><p class="eyebrow">ACCOUNT-OWNED FLEET</p><h2 id="workers-heading">Workers</h2></div>
+              <button class="button button-primary" id="add-worker" type="button" disabled>Add Worker</button>
+            </div>
+            <div class="metric-row worker-metrics" aria-label="Account Worker counts">
+              <article class="metric-panel"><span class="metric-label">REGISTERED</span><strong id="worker-total">—</strong><small>Account-owned</small></article>
+              <article class="metric-panel"><span class="metric-label">ONLINE</span><strong id="worker-online">—</strong><small>Recent Controller heartbeat</small></article>
+              <article class="metric-panel"><span class="metric-label">BUSY / IDLE</span><strong id="worker-busy-idle">— / —</strong><small>Controller-reported</small></article>
+              <article class="metric-panel"><span class="metric-label">ATTENTION</span><strong id="worker-attention">—</strong><small>Offline, stale, or incompatible</small></article>
+            </div>
+            <div class="worker-toolbar">
+              <label class="worker-search" for="worker-search">Search
+                <input id="worker-search" type="search" maxlength="80" placeholder="Name, host, or Worker ID" />
+              </label>
+              <label class="filter-label" for="worker-status">Status
+                <select id="worker-status"><option value="ALL">All states</option><option value="READY">Ready</option><option value="BUSY">Busy</option><option value="PAUSED">Paused</option><option value="OFFLINE">Offline</option><option value="LOST">Lost</option><option value="REVOKED">Revoked</option><option value="PENDING">Pending</option></select>
+              </label>
+              <label class="filter-label" for="worker-sort">Sort
+                <select id="worker-sort"><option value="last_seen">Last seen</option><option value="name">Name</option><option value="status">Status</option><option value="version">Version</option></select>
+              </label>
+            </div>
+            <div class="job-panel">
+              <div class="job-panel-header"><span>Account Worker inventory</span><span id="worker-page-label">Waiting for account data</span></div>
+              <div class="table-wrap">
+                <table class="jobs-table worker-table">
+                  <thead><tr><th scope="col">Worker</th><th scope="col">State</th><th scope="col">Platform</th><th scope="col">Version</th><th scope="col">Last heartbeat</th></tr></thead>
+                  <tbody id="workers-body"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="workers-empty" hidden><span class="empty-mark" aria-hidden="true"></span><h3 id="workers-empty-title">No Workers enrolled</h3><p id="workers-empty-message">Generate a one-time enrollment code and run the installed Nodren Worker. Only Workers enrolled using this account's code will appear here.</p><button class="button button-outline" id="empty-add-worker" type="button" disabled>Enroll the first Worker</button></div>
+              <div class="table-error" id="workers-error" hidden></div>
+              <div class="worker-pagination"><button class="button button-outline" id="worker-prev" type="button" disabled>Previous</button><button class="button button-outline" id="worker-next" type="button" disabled>Next</button></div>
+            </div>
+          </section>
+          <section class="dashboard-section" id="clusters" aria-labelledby="clusters-heading">
+            <div class="section-title-row"><div><p class="eyebrow">SCHEDULING SCOPE</p><h2 id="clusters-heading">Compute pool</h2></div><span class="availability-label" id="cluster-health"><i></i>Loading</span></div>
+            <div class="account-panel cluster-panel">
+              <div><p class="capability-kicker">ONE CONFIGURED CONTROLLER</p><h3 id="cluster-name">Account compute pool</h3><p id="cluster-description">Cluster data is limited to Workers registered to this account.</p></div>
+              <dl class="account-facts"><div><dt>Account Workers</dt><dd id="cluster-worker-count">—</dd></div><div><dt>Online</dt><dd id="cluster-online-count">—</dd></div><div><dt>CPU capacity</dt><dd id="cluster-cpu">—</dd></div><div><dt>RAM capacity</dt><dd id="cluster-ram">—</dd></div></dl>
+              <p class="account-note" id="cluster-capabilities">Capabilities are reported by enrolled Workers. Multi-Controller cluster management is not supported.</p>
+            </div>
+          </section>
+          <section class="dashboard-section" id="activity" aria-labelledby="activity-log-heading">
+            <div class="section-title-row"><div><p class="eyebrow">ACCOUNT OPERATIONS</p><h2 id="activity-log-heading">Recent activity</h2></div></div>
+            <div class="job-panel">
+              <div class="job-panel-header"><span>Security and Worker events</span><span id="activity-page-label">Account-scoped audit records</span></div>
+              <ol class="activity-list" id="activity-list"></ol>
+              <div class="empty-state" id="activity-empty" hidden><span class="empty-mark" aria-hidden="true"></span><h3>No Worker activity recorded</h3><p>Worker enrollment, ownership, and supported management events will appear here.</p></div>
+              <div class="table-error" id="activity-error" hidden></div>
+            </div>
+          </section>
+          </section>
+          <section class="dashboard-section" id="install" aria-labelledby="install-heading">
+            <div class="section-title-row"><div><p class="eyebrow">GET YOUR DEPLOYMENT READY</p><h2 id="install-heading">Install and connect</h2></div></div>
+            <div class="install-panel">
+              <div class="install-step"><span>01</span><div><h3>Download a published release</h3><p>Choose an artifact and verify its available SHA-256 digest on the public release page.</p></div><a class="button button-outline" href="./#downloads">Browse releases <span aria-hidden="true">↗</span></a></div>
+              <div class="install-step"><span>02</span><div><h3>Start the local control plane</h3><p>Use the installed desktop application or the documented server deployment for your edition.</p></div><a class="text-link" href="./#platform">Review system architecture <span aria-hidden="true">↗</span></a></div>
+              <div class="install-step"><span>03</span><div><h3>Enroll this account's Worker</h3><p>Generate a short-lived single-use code in the Workers section. The Worker exchanges it securely and stores its operational credential locally.</p></div><a class="text-link" href="#workers">Open Worker enrollment <span aria-hidden="true">↗</span></a></div>
+            </div>
+            <p class="integrity-note">This site cannot install software on your machine. Use the signed/verified installer or CLI flow available in the release; detached signatures are not currently configured.</p>
+          </section>
+          <section class="dashboard-section account-section" id="account" aria-labelledby="account-heading">
+            <div class="section-title-row"><div><p class="eyebrow">IDENTITY & ACCESS</p><h2 id="account-heading">Account</h2></div></div>
+            <div class="account-panel">
+              <div class="account-info"><span class="account-avatar" id="account-avatar">N</span><div><strong id="account-name">Loading identity</strong><span id="account-email">—</span></div></div>
+              <dl class="account-facts"><div><dt>Edition</dt><dd id="account-edition">—</dd></div><div><dt>Session expires</dt><dd id="session-expiry">—</dd></div><div><dt>Identity provider</dt><dd>OIDC-managed</dd></div></dl>
+              <p class="account-note">Profile, password, recovery, and email-verification settings are managed by your identity provider. Commercial entitlements and account deletion workflows are not configured.</p>
+              <button class="button button-danger" id="sign-out" type="button">Sign out</button>
+            </div>
+          </section>
+          <footer class="dashboard-footer"><span>NODREN CONTROL CENTER</span><span>Operational data is fetched from the configured Main Server and Controller.</span></footer>
+        </main>
+      </div>
+    </div>
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+    <dialog class="enrollment-dialog" id="worker-enroll-dialog" aria-labelledby="enrollment-title">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close enrollment dialog">×</button></form>
+      <p class="eyebrow">ONE-TIME CREDENTIAL</p><h2 id="enrollment-title">Enroll a Worker</h2>
+      <p class="account-note">The code expires shortly and can be used once. It is not stored in the browser after this dialog closes. Do not send it through logs, tickets, or chat.</p>
+      <form id="enrollment-form">
+        <label class="worker-search" for="enrollment-name">Worker name<input id="enrollment-name" name="name" maxlength="80" autocomplete="off" placeholder="Optional friendly name" /></label>
+        <button class="button button-primary" id="create-enrollment" type="submit">Generate enrollment code</button>
+      </form>
+      <div id="enrollment-result" hidden>
+        <p class="capability-kicker">WORKER ID</p><code id="enrollment-worker-id"></code>
+        <p class="capability-kicker">SHORT-LIVED TOKEN — SHOWN ONCE</p><code class="enrollment-token" id="enrollment-token"></code>
+        <button class="button button-outline" id="copy-enrollment-token" type="button">Copy one-time token</button>
+        <p class="account-note">On Windows or Linux, set <code>NODREN_MAIN_URL</code> to your Main Server HTTPS URL and run the enrollment command below. Enter this code at the hidden prompt. The Worker receives its ID and Controller address automatically, stores its operational credential locally, and connects when started normally.</p>
+        <pre class="enrollment-commands">Windows PowerShell
+$env:NODREN_MAIN_URL = 'https://your-main-server.example'
+.\nodren-worker.exe --enroll
+.\nodren-worker.exe
+
+Linux
+export NODREN_MAIN_URL='https://your-main-server.example'
+./nodren-worker --enroll
+./nodren-worker</pre>
+        <p class="account-note" id="enrollment-expiry"></p>
+      </div>
+      <div class="table-error" id="enrollment-error" hidden></div>
+    </dialog>
+    <dialog class="enrollment-dialog job-detail-dialog" id="job-detail-dialog" aria-labelledby="job-detail-title">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close job details">×</button></form>
+      <p class="eyebrow">ACCOUNT-OWNED EXECUTION</p><h2 id="job-detail-title">Job details</h2>
+      <div class="table-error" id="job-detail-error" hidden></div>
+      <dl class="account-facts job-detail-facts" id="job-detail-content"></dl>
+      <p class="account-note">Input payload contents and artifact downloads are not displayed here. Artifact authorization is not yet available through the Main Server.</p>
+    </dialog>
+  </body>
+</html>

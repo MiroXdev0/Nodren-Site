@@ -23,6 +23,7 @@
     latestTitle: document.querySelector("#latest-title"),
     latestNotes: document.querySelector("#latest-notes"),
     latestNotesLink: document.querySelector("#latest-notes-link"),
+    componentVersions: document.querySelector("#component-versions"),
     latestAssetCount: document.querySelector("#latest-asset-count"),
     downloadPicker: document.querySelector("#download-picker"),
     latestDownloadSelect: document.querySelector("#latest-download-select"),
@@ -106,6 +107,11 @@
     return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`;
   }
 
+  function sha256Digest(asset) {
+    const digest = String(asset?.digest || "");
+    return /^sha256:[a-f0-9]{64}$/i.test(digest) ? digest.slice("sha256:".length).toLowerCase() : "";
+  }
+
   function tagVersion(release) {
     return release.tag_name || release.name || "Version not specified";
   }
@@ -183,8 +189,18 @@
     name.textContent = asset.name || "Unnamed release asset";
     const size = document.createElement("span");
     size.className = "asset-size";
-    size.textContent = formatSize(asset.size) || architecture;
-    link.append(name, size);
+    const digest = sha256Digest(asset);
+    if (digest) link.classList.add("asset-link-with-checksum");
+    size.textContent = [formatSize(asset.size), digest ? "SHA-256" : architecture].filter(Boolean).join(" · ");
+    if (digest) {
+      const checksum = document.createElement("code");
+      checksum.className = "asset-checksum";
+      checksum.textContent = digest;
+      checksum.title = `SHA-256: ${digest}`;
+      link.append(name, size, checksum);
+    } else {
+      link.append(name, size);
+    }
     return link;
   }
 
@@ -341,10 +357,89 @@
     elements.latestNotesLink.hidden = !body;
     elements.latestAssetCount.textContent = `${assets.length} ${assets.length === 1 ? "file" : "files"}`;
     renderAssetGroups(elements.latestAssets, assets, "This release does not include downloadable assets.");
+    renderComponentVersions(release, assets);
     elements.latest.hidden = false;
     elements.empty.hidden = true;
     renderInstallGuidance(assets);
     setStatus("", "empty");
+  }
+
+  async function renderComponentVersions(release, assets) {
+    const manifestAsset = assets.find((asset) => asset.name === "build-info.json");
+    elements.componentVersions.replaceChildren();
+    elements.componentVersions.hidden = false;
+    if (!manifestAsset?.browser_download_url) {
+      elements.componentVersions.textContent = "This release does not include component-version metadata.";
+      return;
+    }
+
+    const status = document.createElement("p");
+    status.textContent = "Loading component-version metadata…";
+    elements.componentVersions.append(status);
+    try {
+      const response = await fetch(manifestAsset.browser_download_url);
+      if (!response.ok) {
+        throw new Error(`metadata download returned HTTP ${response.status}`);
+      }
+      const contentLength = Number(response.headers.get("content-length") || 0);
+      if (contentLength > 65536) {
+        throw new Error("metadata exceeds the 64 KiB size limit");
+      }
+      const raw = await response.text();
+      if (raw.length > 65536) {
+        throw new Error("metadata exceeds the 64 KiB size limit");
+      }
+      const buildInfo = JSON.parse(raw);
+      const components = buildInfo.componentVersions;
+      const semver = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
+      const rows = [
+        ["Nodren", components?.nodren],
+        ["Controller", components?.controller],
+        ["Main Server", components?.mainServer],
+        ["Worker", components?.worker],
+        ["Native Core", components?.nativeCore],
+      ];
+      const protocol = components?.workerProtocol;
+      if (
+        buildInfo.schemaVersion !== 1 ||
+        rows.some(([, version]) => typeof version !== "string" || !semver.test(version)) ||
+        !Number.isInteger(protocol?.minimum) ||
+        !Number.isInteger(protocol?.maximum) ||
+        protocol.minimum < 1 ||
+        protocol.minimum > protocol.maximum
+      ) {
+        throw new Error("component-version metadata is invalid");
+      }
+      if (latestRelease !== release) return;
+
+      const heading = document.createElement("h4");
+      heading.textContent = "Component versions";
+      const list = document.createElement("ul");
+      for (const [label, version] of rows) {
+        const item = document.createElement("li");
+        item.textContent = `${label}: ${version}`;
+        list.append(item);
+      }
+      const protocolItem = document.createElement("li");
+      protocolItem.textContent = `Worker protocol: ${protocol.minimum}–${protocol.maximum}`;
+      list.append(protocolItem);
+      elements.componentVersions.replaceChildren(heading, list);
+
+      const workerNotes = assets.find((asset) => asset.name === "worker-release-notes.txt");
+      if (workerNotes?.browser_download_url) {
+        const link = document.createElement("a");
+        link.href = workerNotes.browser_download_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Worker release notes";
+        elements.componentVersions.append(link);
+      }
+    } catch (error) {
+      if (latestRelease !== release) return;
+      console.warn("Could not load component-version metadata:", error);
+      status.textContent = "Component-version metadata could not be loaded. See the release assets for build-info.json.";
+      elements.componentVersions.replaceChildren(status);
+    }
   }
 
   function createInstallCard(platform, assets) {
@@ -479,6 +574,8 @@
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = `${asset.name || "Download"}${asset.size ? ` · ${formatSize(asset.size)}` : ""}`;
+      const digest = sha256Digest(asset);
+      if (digest) link.title = `SHA-256: ${digest}`;
       link.setAttribute("aria-label", `Download ${asset.name || "release asset"} from ${tagVersion(release)}`);
       assets.append(link);
     }
