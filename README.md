@@ -1,3 +1,5 @@
+THIS REPO IS OUTDATED AND THE LICENSE AND OTHER FILES ARE ALSO OUTDATED. THE REPO IS FREE TO USE AND YOU CAN USE IT AS MOCH AS YOU WANT!!
+
 # Nodren download site
 
 A static, responsive download and installation site for Nodren. Release data is read
